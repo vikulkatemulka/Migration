@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const DB_NAME = 'my-life-os-31-migration-lab';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORES = ['core', 'home', 'menu', 'meta'];
 
   function openDB() {
@@ -15,7 +15,9 @@
       req.onupgradeneeded = () => {
         const db = req.result;
         for (const name of STORES) {
-          if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(name)) {
+            db.createObjectStore(name, { keyPath: 'id' });
+          }
         }
       };
       req.onsuccess = () => {
