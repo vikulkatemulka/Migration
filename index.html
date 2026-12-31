@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MY LIFE OS 3.1 — Лаборатория миграции · схема v2</title>
+<title>MY LIFE OS 3.1 — Лаборатория миграции · схема v4</title>
 <style>
 :root{color-scheme:dark;--bg:#17251f;--card:#21372e;--ink:#eee9d9;--muted:#b7c2b9;--gold:#c6a477;--line:#52665a}
 *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
@@ -11,7 +11,7 @@ input[type=file]{max-width:100%;color:var(--ink);margin:12px 0}pre{white-space:p
 .note{border-left:3px solid var(--gold);padding-left:12px}.small{font-size:.9rem}.danger{background:#9e6d5e;color:#fff}
 </style></head><body><main>
 <h1>MY LIFE OS 3.1 · Лаборатория миграции</h1>
-<p>Исправленная тестовая база IndexedDB (схема v2). Стенд читает только выбранный JSON-файл резервной копии, проверяет контрольную сумму исходного backup и не обращается к localStorage.</p>
+<p>Исправленная тестовая база IndexedDB (схема v4). Стенд читает только выбранный JSON-файл резервной копии, проверяет контрольную сумму исходного backup и не обращается к localStorage.</p>
 <section><h2>1. Выбери резервную копию</h2>
 <p>Нужен полный backup MY LIFE OS с разделами core, home и menu.</p>
 <input id="backup" type="file" accept=".json,application/json">
@@ -20,10 +20,10 @@ input[type=file]{max-width:100%;color:var(--ink);margin:12px 0}pre{white-space:p
 <section><h2>2. Результат проверки</h2><pre id="result">Ожидаю резервную копию…</pre>
 <button id="inspect">Прочитать тестовую базу</button></section>
 <section><h2>3. Управление тестовой базой</h2>
-<p class="note">Удаляется только база <b>my-life-os-31-migration-lab</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
+<p class="note">Удаляется только база <b>my-life-os-31-migration-lab-v4</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
 <button id="delete" class="danger">Удалить только тестовую базу</button>
-<pre id="manage">Схема v2: при открытии проверяются все четыре object store; отсутствующие создаются обновлением версии базы.</pre></section>
-<script src="./MY-LIFE-OS-3.1-indexeddb-adapter-v2.js"></script>
+<pre id="manage">Схема v4: Проверка сверяет именно содержимое разделов, а не служебную оболочку записи IndexedDB.</pre></section>
+<script src="./MY-LIFE-OS-3.1-indexeddb-adapter-v4.js"></script>
 <script>
 let parsedBackup=null;
 const el=id=>document.getElementById(id);
@@ -51,7 +51,7 @@ el('migrate').onclick=async()=>{
 };
 el('inspect').onclick=async()=>{try{show('result',await MYLOStorageV2.inspect());}catch(err){show('result','ОШИБКА: '+err.message);}};
 el('delete').onclick=async()=>{
- if(!confirm('Удалить только тестовую базу IndexedDB my-life-os-31-migration-lab?'))return;
+ if(!confirm('Удалить только тестовую базу IndexedDB my-life-os-31-migration-lab-v4?'))return;
  try{show('manage',await MYLOStorageV2.deleteLabDatabase());}catch(err){show('manage','ОШИБКА: '+err.message);}
 };
 </script></main></body></html>
