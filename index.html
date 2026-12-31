@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY LIFE OS 3.1 — Лаборатория миграции · схема v2</title>
+<style>
+:root{color-scheme:dark;--bg:#17251f;--card:#21372e;--ink:#eee9d9;--muted:#b7c2b9;--gold:#c6a477;--line:#52665a}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto}h1{font-size:1.55rem}p{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+button,.file{display:inline-block;border:0;border-radius:10px;padding:13px 18px;background:var(--gold);color:#18221c;font-weight:700;font-size:1rem;margin:6px 6px 6px 0}
+input[type=file]{max-width:100%;color:var(--ink);margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1b14;padding:16px;border-radius:12px;color:#c5e0c9;min-height:70px}
+.note{border-left:3px solid var(--gold);padding-left:12px}.small{font-size:.9rem}.danger{background:#9e6d5e;color:#fff}
+</style></head><body><main>
+<h1>MY LIFE OS 3.1 · Лаборатория миграции</h1>
+<p>Исправленная тестовая база IndexedDB (схема v2). Стенд читает только выбранный JSON-файл резервной копии, проверяет контрольную сумму исходного backup и не обращается к localStorage.</p>
+<section><h2>1. Выбери резервную копию</h2>
+<p>Нужен полный backup MY LIFE OS с разделами core, home и menu.</p>
+<input id="backup" type="file" accept=".json,application/json">
+<pre id="fileStatus">Файл ещё не выбран.</pre>
+<button id="migrate" disabled>Проверить и перенести в тестовую базу</button></section>
+<section><h2>2. Результат проверки</h2><pre id="result">Ожидаю резервную копию…</pre>
+<button id="inspect">Прочитать тестовую базу</button></section>
+<section><h2>3. Управление тестовой базой</h2>
+<p class="note">Удаляется только база <b>my-life-os-31-migration-lab</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
+<button id="delete" class="danger">Удалить только тестовую базу</button>
+<pre id="manage">Схема v2: при открытии проверяются все четыре object store; отсутствующие создаются обновлением версии базы.</pre></section>
+<script src="./MY-LIFE-OS-3.1-indexeddb-adapter-v2.js"></script>
+<script>
+let parsedBackup=null;
+const el=id=>document.getElementById(id);
+function show(id,value){el(id).textContent=typeof value==='string'?value:JSON.stringify(value,null,2);}
+el('backup').addEventListener('change',async e=>{
+ const file=e.target.files && e.target.files[0]; parsedBackup=null; el('migrate').disabled=true;
+ if(!file){show('fileStatus','Файл ещё не выбран.');return;}
+ try{
+  const raw=await file.text(); const data=JSON.parse(raw);
+  if(data.format!=='MY-LIFE-OS-BACKUP') throw new Error('Формат файла не MY-LIFE-OS-BACKUP.');
+  const missing=['core','home','menu'].filter(k=>!data.stores || !data.stores[k]);
+  if(missing.length) throw new Error('Не хватает разделов: '+missing.join(', '));
+  parsedBackup=data;
+  const photos=JSON.stringify(data).match(/data:image\//g);
+  show('fileStatus',{file:file.name,sizeMB:(file.size/1048576).toFixed(2),backupVersion:data.backupVersion,sections:['core','home','menu'],imagesFound:photos?photos.length:0,ready:true});
+  el('migrate').disabled=false;
+ }catch(err){show('fileStatus','Не удалось принять файл: '+err.message);}
+});
+el('migrate').onclick=async()=>{
+ if(!parsedBackup)return;
+ el('migrate').disabled=true;show('result','Проверяю структуру и переношу выбранную копию…');
+ try{show('result',await MYLOStorageV2.migrateBackup(parsedBackup));}
+ catch(err){show('result','ОШИБКА: '+err.message);}
+ finally{el('migrate').disabled=false;}
+};
+el('inspect').onclick=async()=>{try{show('result',await MYLOStorageV2.inspect());}catch(err){show('result','ОШИБКА: '+err.message);}};
+el('delete').onclick=async()=>{
+ if(!confirm('Удалить только тестовую базу IndexedDB my-life-os-31-migration-lab?'))return;
+ try{show('manage',await MYLOStorageV2.deleteLabDatabase());}catch(err){show('manage','ОШИБКА: '+err.message);}
+};
+</script></main></body></html>
