@@ -1,57 +1,21 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MY LIFE OS 3.1 — Лаборатория миграции · схема v4</title>
+<title>MY LIFE OS 3.1 — Лаборатория экспорта · v5</title>
 <style>
 :root{color-scheme:dark;--bg:#17251f;--card:#21372e;--ink:#eee9d9;--muted:#b7c2b9;--gold:#c6a477;--line:#52665a}
-*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:auto}h1{font-size:1.55rem}p{color:var(--muted)}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
-button,.file{display:inline-block;border:0;border-radius:10px;padding:13px 18px;background:var(--gold);color:#18221c;font-weight:700;font-size:1rem;margin:6px 6px 6px 0}
-input[type=file]{max-width:100%;color:var(--ink);margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1b14;padding:16px;border-radius:12px;color:#c5e0c9;min-height:70px}
-.note{border-left:3px solid var(--gold);padding-left:12px}.small{font-size:.9rem}.danger{background:#9e6d5e;color:#fff}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto}h1{font-size:1.55rem}p{color:var(--muted)}section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}button,.file{display:inline-block;border:0;border-radius:10px;padding:13px 18px;background:var(--gold);color:#18221c;font-weight:700;font-size:1rem;margin:6px 6px 6px 0}input[type=file]{max-width:100%;color:var(--ink);margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1b14;padding:16px;border-radius:12px;color:#c5e0c9;min-height:70px}.note{border-left:3px solid var(--gold);padding-left:12px}.small{font-size:.9rem}.secondary{background:#52665a;color:#fff}
 </style></head><body><main>
-<h1>MY LIFE OS 3.1 · Лаборатория миграции</h1>
-<p>Исправленная тестовая база IndexedDB (схема v4). Стенд читает только выбранный JSON-файл резервной копии, проверяет контрольную сумму исходного backup и не обращается к localStorage.</p>
-<section><h2>1. Выбери резервную копию</h2>
-<p>Нужен полный backup MY LIFE OS с разделами core, home и menu.</p>
-<input id="backup" type="file" accept=".json,application/json">
-<pre id="fileStatus">Файл ещё не выбран.</pre>
-<button id="migrate" disabled>Проверить и перенести в тестовую базу</button></section>
-<section><h2>2. Результат проверки</h2><pre id="result">Ожидаю резервную копию…</pre>
-<button id="inspect">Прочитать тестовую базу</button></section>
-<section><h2>3. Управление тестовой базой</h2>
-<p class="note">Удаляется только база <b>my-life-os-31-migration-lab-v4</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
-<button id="delete" class="danger">Удалить только тестовую базу</button>
-<pre id="manage">Схема v4: Проверка сверяет именно содержимое разделов, а не служебную оболочку записи IndexedDB.</pre></section>
-<script src="./MY-LIFE-OS-3.1-indexeddb-adapter-v4.js"></script>
+<h1>MY LIFE OS 3.1 · Лаборатория экспорта</h1>
+<p>Этап v5 проверяет обратный экспорт из уже созданной тестовой базы v4. Используется только IndexedDB <b>my-life-os-31-migration-lab-v4</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
+<section><h2>1. Проверить тестовую базу</h2><p>Перед экспортом убедимся, что все три раздела присутствуют и их контрольные суммы совпадают с метаданными миграции.</p><button id="inspect">Прочитать тестовую базу</button><pre id="inspectResult">Ожидаю проверку…</pre></section>
+<section><h2>2. Сформировать резервную копию</h2><p>Лаборатория прочитает CORE, HOME и MENU из IndexedDB, сверит контрольные суммы и сформирует JSON с отметкой целостности.</p><button id="export">Экспортировать JSON из IndexedDB</button><pre id="exportResult">Экспорт ещё не выполнялся.</pre><p class="note small">Экспорт создаёт новый файл на устройстве и не изменяет записи в тестовой базе.</p></section>
+<section><h2>3. Проверить экспортированный файл</h2><p>Выбери JSON, который только что скачался. Лаборатория проверит его внутреннюю контрольную сумму и сравнит все три раздела с данными, оставшимися в IndexedDB.</p><input id="exportFile" type="file" accept=".json,application/json"><button id="verify" disabled>Сравнить файл с IndexedDB</button><pre id="verifyResult">Ожидаю экспортированный JSON…</pre></section>
+<section><h2>4. Границы теста</h2><p class="note">Эта лаборатория не подключается к рабочему приложению, не удаляет базу v4, не обращается к localStorage и не перезаписывает исходную резервную копию. Совпадение контрольных сумм подтверждает равенство данных разделов; окончательная совместимость с восстановлением в рабочем приложении будет отдельной проверкой.</p><pre id="status">База: my-life-os-31-migration-lab-v4 · Схема IndexedDB: 1</pre></section>
+<script src="./MY-LIFE-OS-3.1-indexeddb-adapter-v5.js"></script>
 <script>
-let parsedBackup=null;
-const el=id=>document.getElementById(id);
-function show(id,value){el(id).textContent=typeof value==='string'?value:JSON.stringify(value,null,2);}
-el('backup').addEventListener('change',async e=>{
- const file=e.target.files && e.target.files[0]; parsedBackup=null; el('migrate').disabled=true;
- if(!file){show('fileStatus','Файл ещё не выбран.');return;}
- try{
-  const raw=await file.text(); const data=JSON.parse(raw);
-  if(data.format!=='MY-LIFE-OS-BACKUP') throw new Error('Формат файла не MY-LIFE-OS-BACKUP.');
-  const missing=['core','home','menu'].filter(k=>!data.stores || !data.stores[k]);
-  if(missing.length) throw new Error('Не хватает разделов: '+missing.join(', '));
-  parsedBackup=data;
-  const photos=JSON.stringify(data).match(/data:image\//g);
-  show('fileStatus',{file:file.name,sizeMB:(file.size/1048576).toFixed(2),backupVersion:data.backupVersion,sections:['core','home','menu'],imagesFound:photos?photos.length:0,ready:true});
-  el('migrate').disabled=false;
- }catch(err){show('fileStatus','Не удалось принять файл: '+err.message);}
-});
-el('migrate').onclick=async()=>{
- if(!parsedBackup)return;
- el('migrate').disabled=true;show('result','Проверяю структуру и переношу выбранную копию…');
- try{show('result',await MYLOStorageV2.migrateBackup(parsedBackup));}
- catch(err){show('result','ОШИБКА: '+err.message);}
- finally{el('migrate').disabled=false;}
-};
-el('inspect').onclick=async()=>{try{show('result',await MYLOStorageV2.inspect());}catch(err){show('result','ОШИБКА: '+err.message);}};
-el('delete').onclick=async()=>{
- if(!confirm('Удалить только тестовую базу IndexedDB my-life-os-31-migration-lab-v4?'))return;
- try{show('manage',await MYLOStorageV2.deleteLabDatabase());}catch(err){show('manage','ОШИБКА: '+err.message);}
-};
+const el=id=>document.getElementById(id); const show=(id,v)=>{el(id).textContent=typeof v==='string'?v:JSON.stringify(v,null,2)}; let selectedExport=null;
+el('inspect').onclick=async()=>{show('inspectResult','Читаю IndexedDB…');try{show('inspectResult',await MYLOStorageV5.inspect())}catch(e){show('inspectResult','ОШИБКА: '+e.message)}};
+el('export').onclick=async()=>{el('export').disabled=true;show('exportResult','Проверяю данные и формирую JSON…');try{const out=await MYLOStorageV5.exportBackup();const download=MYLOStorageV5.downloadBackup(out.backup);show('exportResult',{...out.report,download});}catch(e){show('exportResult','ОШИБКА: '+e.message)}finally{el('export').disabled=false}};
+el('exportFile').addEventListener('change',async e=>{selectedExport=null;el('verify').disabled=true;const f=e.target.files&&e.target.files[0];if(!f){show('verifyResult','Файл не выбран.');return}try{selectedExport=JSON.parse(await f.text());show('verifyResult',{file:f.name,sizeBytes:f.size,format:selectedExport.format,backupVersion:selectedExport.backupVersion,ready:true});el('verify').disabled=false}catch(err){show('verifyResult','Не удалось прочитать JSON: '+err.message)}});
+el('verify').onclick=async()=>{if(!selectedExport)return;el('verify').disabled=true;show('verifyResult','Проверяю JSON и сравниваю с IndexedDB…');try{show('verifyResult',await MYLOStorageV5.verifyExport(selectedExport))}catch(e){show('verifyResult','ОШИБКА: '+e.message)}finally{el('verify').disabled=false}};
 </script></main></body></html>
