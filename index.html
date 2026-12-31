@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MY LIFE OS 3.1 — Лаборатория экспорта · v5</title>
+<title>MY LIFE OS 3.1 — Лаборатория экспорта · v5.1</title>
 <style>
 :root{color-scheme:dark;--bg:#17251f;--card:#21372e;--ink:#eee9d9;--muted:#b7c2b9;--gold:#c6a477;--line:#52665a}
 *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto}h1{font-size:1.55rem}p{color:var(--muted)}section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}button,.file{display:inline-block;border:0;border-radius:10px;padding:13px 18px;background:var(--gold);color:#18221c;font-weight:700;font-size:1rem;margin:6px 6px 6px 0}input[type=file]{max-width:100%;color:var(--ink);margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1b14;padding:16px;border-radius:12px;color:#c5e0c9;min-height:70px}.note{border-left:3px solid var(--gold);padding-left:12px}.small{font-size:.9rem}.secondary{background:#52665a;color:#fff}
 </style></head><body><main>
 <h1>MY LIFE OS 3.1 · Лаборатория экспорта</h1>
-<p>Этап v5 проверяет обратный экспорт из уже созданной тестовой базы v4. Используется только IndexedDB <b>my-life-os-31-migration-lab-v4</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
+<p>Этап v5.1 проверяет обратный экспорт из уже созданной тестовой базы v4. Используется только IndexedDB <b>my-life-os-31-migration-lab-v4</b>. Рабочая база приложения и localStorage не затрагиваются.</p>
 <section><h2>1. Проверить тестовую базу</h2><p>Перед экспортом убедимся, что все три раздела присутствуют и их контрольные суммы совпадают с метаданными миграции.</p><button id="inspect">Прочитать тестовую базу</button><pre id="inspectResult">Ожидаю проверку…</pre></section>
 <section><h2>2. Сформировать резервную копию</h2><p>Лаборатория прочитает CORE, HOME и MENU из IndexedDB, сверит контрольные суммы и сформирует JSON с отметкой целостности.</p><button id="export">Экспортировать JSON из IndexedDB</button><pre id="exportResult">Экспорт ещё не выполнялся.</pre><p class="note small">Экспорт создаёт новый файл на устройстве и не изменяет записи в тестовой базе.</p></section>
 <section><h2>3. Проверить экспортированный файл</h2><p>Выбери JSON, который только что скачался. Лаборатория проверит его внутреннюю контрольную сумму и сравнит все три раздела с данными, оставшимися в IndexedDB.</p><input id="exportFile" type="file" accept=".json,application/json"><button id="verify" disabled>Сравнить файл с IndexedDB</button><pre id="verifyResult">Ожидаю экспортированный JSON…</pre></section>
-<section><h2>4. Границы теста</h2><p class="note">Эта лаборатория не подключается к рабочему приложению, не удаляет базу v4, не обращается к localStorage и не перезаписывает исходную резервную копию. Совпадение контрольных сумм подтверждает равенство данных разделов; окончательная совместимость с восстановлением в рабочем приложении будет отдельной проверкой.</p><pre id="status">База: my-life-os-31-migration-lab-v4 · Схема IndexedDB: 1</pre></section>
+<section><h2>4. Границы теста</h2><p class="note">Эта лаборатория не подключается к рабочему приложению, не удаляет базу v4, не обращается к localStorage и не перезаписывает исходную резервную копию. Совпадение контрольных сумм подтверждает равенство данных разделов; окончательная совместимость с восстановлением в рабочем приложении будет отдельной проверкой.</p><pre id="status">База: my-life-os-31-migration-lab-v4 · Схема IndexedDB: 1 · защита от создания пустой базы</pre></section>
 <script src="./MY-LIFE-OS-3.1-indexeddb-adapter-v5.js"></script>
 <script>
 const el=id=>document.getElementById(id); const show=(id,v)=>{el(id).textContent=typeof v==='string'?v:JSON.stringify(v,null,2)}; let selectedExport=null;

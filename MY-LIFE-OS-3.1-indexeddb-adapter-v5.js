@@ -1,4 +1,4 @@
-/* MY LIFE OS 3.1 — isolated IndexedDB migration lab v5.
+/* MY LIFE OS 3.1 — isolated IndexedDB migration lab v5.1.
  * Reads the already-tested v4 lab database. Does not access localStorage and does not modify stored records.
  */
 (function (root) {
@@ -10,15 +10,32 @@
   function openDB() {
     return new Promise((resolve, reject) => {
       if (!root.indexedDB) return reject(new Error('IndexedDB недоступна в этом браузере.'));
+      let settled = false;
+      const fail = (message) => { if (!settled) { settled = true; reject(new Error(message)); } };
+      // Abort the implicit creation transaction if this database does not already exist.
+      // This prevents an export attempt from silently creating an empty database.
       const req = root.indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        try { if (req.transaction) req.transaction.abort(); } catch (_) {}
+        try { db.close(); } catch (_) {}
+        fail('Тестовая база v4 не найдена в этом браузере/источнике. Открой сначала лабораторию v4 на том же адресе GitHub Pages и проверь её кнопкой «Прочитать тестовую базу». Новая пустая база не создавалась.');
+      };
       req.onsuccess = () => {
         const db = req.result;
         const missing = STORES.filter(name => !db.objectStoreNames.contains(name));
-        if (missing.length) { db.close(); reject(new Error('Схема тестовой базы неполная: ' + missing.join(', '))); return; }
-        db.onversionchange = () => db.close(); resolve(db);
+        if (missing.length) {
+          db.close();
+          fail('В найденной базе отсутствуют хранилища: ' + missing.join(', ') + '. База не изменена. Проверь, что v4 и v5 открыты в одном браузере и на одном домене.');
+          return;
+        }
+        if (!settled) { settled = true; db.onversionchange = () => db.close(); resolve(db); }
+        else db.close();
       };
-      req.onerror = () => reject(req.error || new Error('Не удалось открыть тестовую базу.'));
-      req.onblocked = () => reject(new Error('Открыта другая вкладка лаборатории. Закрой её и повтори.'));
+      req.onerror = () => fail(req.error && req.error.name === 'AbortError'
+        ? 'База не открыта: создание новой пустой базы отменено. Открой v4 на том же домене и проверь её.'
+        : (req.error ? req.error.message : 'Не удалось открыть тестовую базу.'));
+      req.onblocked = () => fail('Открыта другая вкладка лаборатории. Закрой её и повтори.');
     });
   }
   function canonical(value) {
