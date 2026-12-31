@@ -15,9 +15,7 @@
       req.onupgradeneeded = () => {
         const db = req.result;
         for (const name of STORES) {
-          if (!db.objectStoreNames.contains(name)) {
-            db.createObjectStore(name, { keyPath: 'id' });
-          }
+          if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
         }
       };
       req.onsuccess = () => {
@@ -92,16 +90,35 @@
   async function inspect() {
     const db=await openDB();
     try {
-      const tx=db.transaction(['core','home','menu','meta'],'readonly');
-      const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);});
+      const required=['core','home','menu','meta'];
+      const missing=required.filter(name=>!db.objectStoreNames.contains(name));
+      if(missing.length) throw new Error('В тестовой базе отсутствуют хранилища: '+missing.join(', '));
+      const tx=db.transaction(required,'readonly');
+      const done=new Promise((resolve,reject)=>{
+        tx.oncomplete=resolve;
+        tx.onabort=()=>reject(tx.error || new Error('Чтение тестовой базы прервано.'));
+        tx.onerror=()=>reject(tx.error || new Error('Ошибка чтения тестовой базы.'));
+      });
       const rows={};
       await Promise.all(['core','home','menu','meta'].map(name=>new Promise((resolve,reject)=>{
         const req=tx.objectStore(name).get(name==='meta'?'migration-v1':'root');
         req.onsuccess=()=>{rows[name]=req.result || null;resolve();};
-        req.onerror=()=>reject(req.error);
+        req.onerror=()=>reject(req.error || new Error('Не удалось прочитать раздел '+name+'.'));
       })));
       await done;
-      return rows;
+      if(!rows.meta) throw new Error('Метаданные импорта не найдены. Повтори перенос резервной копии.');
+      const verification={};
+      for(const name of ['core','home','menu']){
+        if(!rows[name] || !Object.prototype.hasOwnProperty.call(rows[name],'value'))
+          throw new Error('В тестовой базе нет данных раздела '+name+'.');
+        const actual=checksum(rows[name].value);
+        const source=rows.meta.checksums && rows.meta.checksums[name];
+        verification[name]={matches:actual===source,checksum:actual};
+        if(actual!==source) throw new Error('Контрольная сумма не совпала: '+name);
+      }
+      return {status:'OK',database:DB_NAME,schemaVersion:DB_VERSION,verification,
+        importedAt:rows.meta.importedAt,backupVersion:rows.meta.backupVersion,
+        sourceFileNotModified:true,localStorageAccessed:false};
     } finally {db.close();}
   }
   async function deleteLabDatabase() {
